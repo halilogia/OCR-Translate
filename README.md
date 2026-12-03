@@ -1,228 +1,139 @@
-# 🔤 OCR-TRANSLATE
+<div align="center">
 
-Linux masaüstünde çalışan, ekrandaki İngilizce metni gerçek zamanlı olarak Türkçe'ye çevirip şeffaf overlay ile gösteren uygulama.
+# 🔤 OCR-Translate
 
-**HYBRID MODE**: manga-image-translator entegrasyonu ile CRAFT text detection, LaMA inpainting ve manga-style rendering desteği!
+**Real-time desktop screen OCR and offline translation with a transparent click-through overlay.**  
+Capture any screen region or fullscreen window, extract text with modular OCR engines, translate locally via Ollama, and render results seamlessly — including a **Hybrid Manga Mode** with CRAFT detection, LaMA inpainting, and manga-style typesetting.
 
-## ✨ Özellikler
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](requirements.txt)
+[![PyQt5](https://img.shields.io/badge/GUI-PyQt5%20Overlay-41cd52?logo=qt&logoColor=white)](src/overlay.py)
+[![Ollama](https://img.shields.io/badge/Translation-Ollama%20Local%20LLM-000000)](src/translator.py)
 
-- **Alan Seçimi**: Fare ile istediğiniz dikdörtgen alanı seçin veya tam ekran modunda kullanın
-- **Gerçek Zamanlı OCR**: Tesseract, EasyOCR, MangaOCR ile saniyede ~1.3 ekran taraması
-- **CRAFT Text Detection** (YENİ): manga-image-translator'dan adapte edilmiş hassas metin tespiti
-- **LaMA Inpainting** (YENİ): Metin silme ve temizleme
-- **Manga-Style Rendering** (YENİ): Profesyonel tipografi ve outline
-- **Yerel Çeviri**: Ollama API ile tamamen çevrimdışı İngilizce→Türkçe çeviri
-- **Şeffaf Overlay**: Tıklanamaz (click-through), oyunun/tarayıcının üzerinde görünür
-- **Akıllı Cache**: Aynı metin tekrar çevrilmez, sistem gereksiz yüklenmez
-- **System Tray**: Durdur/Devam Et/Bölge Değiştir/Çık
+</div>
 
-## 📋 Gereksinimler
+---
 
-### Sistem Paketleri (Arch/CachyOS)
+## ✨ Overview & Features
+
+- **Flexible Region Selection:** Drag a custom rectangular region (e.g., subtitles or game dialogue) or toggle fullscreen capture (`F` for fullscreen, `ESC` to cancel).
+- **Modular OCR Engine Pipeline (`src/ocr_engine/`):**
+  - `Tesseract`, `EasyOCR`, `MangaOCR`, `PaddleOCR`, and `Ollama Vision` engines behind a unified factory (`factory.py`).
+- **Hybrid Mode (`--manga-mode`):**
+  - **CRAFT Text Detection** (`craft_detector.py`) for accurate text-region localization.
+  - **LaMA Inpainting** (`lama_inpainter.py`) to cleanly erase original text.
+  - **Manga-Style Rendering** (`manga_renderer.py`) & speech bubble detection (`bubble_detection.py`) for outlined typography.
+- **100% Local Translation:** Uses the local **Ollama API** (`src/translator.py`) for offline translation without cloud API keys.
+- **Click-Through Transparent Overlay & Tray:** Non-intrusive `PyQt5` overlay (`src/overlay.py`) floats above games/browsers, paired with a modern Dashboard (`src/dashboard/`) and System Tray controls (`src/app/tray.py`).
+- **Similarity Cache:** Avoids redundant LLM calls when on-screen text has not meaningfully changed (`src/cache.py`).
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **GUI & Overlay** | `PyQt5`, `qtawesome` |
+| **Screen Capture & Vision** | `mss`, `OpenCV` (`opencv-python-headless`), `Pillow`, `numpy` |
+| **OCR & Deep Learning** | `pytesseract`, `easyocr`, `torch`, `torchvision`, `einops`, `kornia`, `timm`, `shapely` |
+| **Typesetting & Text** | `freetype-py`, `python-bidi`, `arabic-reshaper`, `pyhyphen`, `langcodes` |
+| **Translation** | `requests` -> Local Ollama HTTP API |
+| **Testing** | `pytest` (`tests/`) |
+
+---
+
+## 🚀 Installation & Quick Start
+
+### 1. System Packages (Arch / CachyOS)
 
 ```bash
 sudo pacman -S tesseract tesseract-data-eng python-pip
+# Optional for Hybrid Mode:
+sudo pacman -S eigen python-pyclipper python-shapely
 ```
 
-### Ollama
+### 2. Start Ollama & Pull a Model
 
 ```bash
-# Ollama kurulumu (eğer kurulu değilse)
 curl -fsSL https://ollama.com/install.sh | sh
-
-# Servisi başlat
 ollama serve
-
-# Modeli indir (başka terminalde)
 ollama pull gemma3:4b
 ```
 
-### Python Bağımlılıkları (Sanal Ortam Önerilir)
-
-Arch Linux'ta sistem paketlerini korumak için sanal ortam kullanmanız önerilir:
+### 3. Install Python Dependencies
 
 ```bash
-cd OCR-TRANSLATE
+git clone https://github.com/halilogia/ocr-translate.git
+cd ocr-translate
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> **Not**: `opencv-python` Tesseract ön işleme için gereklidir. Arch'ta `python-opencv` paketi tercih edilebilir:
-> ```bash
-> sudo pacman -S python-opencv
-> ```
-
-### Hybrid Mode (Manga-Style) Bağımlılıkları
-
-CRAFT detector ve LaMA inpainting için ek bağımlılıklar:
-
-```bash
-# Sistem paketleri
-sudo pacman -S eigen python-pyclipper python-shapely
-
-# Python paketleri (requirements.txt'te zaten var)
-pip install einops kornia timm freetype-py python-bidi arabic-reshaper pyhyphen langcodes
-```
-
-### Hybrid Mode (Manga-Style) Bağımlılıkları
-
-CRAFT detector ve LaMA inpainting için ek bağımlılıklar:
-
-```bash
-# Sistem paketleri
-sudo pacman -S eigen python-pyclipper python-shapely
-
-# Python paketleri (requirements.txt'te zaten var)
-pip install einops kornia timm freetype-py python-bidi arabic-reshaper pyhyphen langcodes
-```
-
-## 🚀 Kullanım
-
-### Temel Kullanım
+### 4. Run the Application
 
 ```bash
 python src/main.py
+# Or using the helper script:
+./run.sh
 ```
 
-1. **Dashboard**: Uygulama açıldığında modern bir kontrol paneli görünür.
-2. **Bağlantı**: Ollama servis durumu otomatik kontrol edilir.
-3. **Alan Seçimi**: "Bölge Seç" butonuna tıklayın, ekran kararır. Fare ile çevrilecek alanı seçin (altyazı bölgesi).
-4. **Çeviri**: "Başlat" butonuna tıklayın. Overlay otomatik olarak çeviri göstermeye başlar.
-5. **Kontrol**: Dashboard üzerinden veya System tray ikonundan (sağ tıklayarak) yönetebilirsiniz.
-
-### Kısayollar (Alan Seçimi Ekranında)
-
-| Tuş | İşlev |
-|-----|-------|
-| **Fare sürükle** | Dikdörtgen alan seç |
-| **F** | Tam ekran seç |
-| **ESC** | İptal |
-
-### CLI Argümanları
+#### CLI Options
 
 ```bash
-# Farklı model kullan
-python src/main.py --model llama3
-
-# Yakalama aralığını değiştir (ms)
-python src/main.py --interval 1000
-
-# Tam ekran modunda başlat
-python src/main.py --fullscreen
-
-# HYBRID MODE: Manga-style rendering ile başlat
-python src/main.py --manga-mode
-
-# Hepsini birleştir
-python src/main.py --model gemma3:4b --interval 500 --fullscreen --manga-mode
+python src/main.py --model llama3           # Use a specific Ollama model
+python src/main.py --interval 1000          # Set capture interval (ms)
+python src/main.py --fullscreen             # Start in fullscreen mode
+python src/main.py --manga-mode             # Enable Hybrid Mode (CRAFT + LaMA + Manga rendering)
 ```
 
-## 📁 Proje Yapısı
+#### Running Tests
 
+```bash
+pytest
 ```
-OCR-TRANSLATE/
+
+---
+
+## 📁 Project Structure
+
+```text
+ocr-desktop-translator/
 ├── src/
-│   ├── main.py                      # Ana uygulama (orkestrasyon)
-│   ├── config.py                    # Merkezi ayarlar
-│   ├── screen_capture.py            # mss ile ekran yakalama
-│   ├── region_selector.py           # Fare ile alan seçimi
-│   ├── ocr_engine/                  # Modüler OCR motoru paketi
-│   │   ├── base.py                  # Base OCR engine class
-│   │   ├── factory.py               # Engine factory
-│   │   ├── tesseract_engine.py      # Tesseract OCR
-│   │   ├── easyocr_engine.py        # EasyOCR (deep learning)
-│   │   ├── manga_engine.py          # MangaOCR (Japonca)
-│   │   ├── paddle_engine.py         # PaddleOCR
-│   │   ├── vision_engine.py         # Ollama vision
-│   │   ├── craft_detector.py        # CRAFT text detection (YENİ)
-│   │   ├── lama_inpainter.py        # LaMA inpainting (YENİ)
-│   │   ├── manga_renderer.py        # Manga-style rendering (YENİ)
-│   │   └── bubble_detection.py      # Speech bubble detection
-│   ├── translator.py                # Ollama API istemcisi
-│   ├── cache.py                     # Metin cache sistemi
-│   └── overlay.py                   # Şeffaf overlay penceresi
-├── requirements.txt
-└── README.md
-```
-OCR-TRANSLATE/
-├── src/
-│   ├── main.py                      # Ana uygulama (orkestrasyon)
-│   ├── config.py                    # Merkezi ayarlar
-│   ├── screen_capture.py            # mss ile ekran yakalama
-│   ├── region_selector.py           # Fare ile alan seçimi
-│   ├── ocr_engine/                  # Modüler OCR motoru paketi
-│   │   ├── base.py                  # Base OCR engine class
-│   │   ├── factory.py               # Engine factory
-│   │   ├── tesseract_engine.py      # Tesseract OCR
-│   │   ├── easyocr_engine.py        # EasyOCR (deep learning)
-│   │   ├── manga_engine.py          # MangaOCR (Japonca)
-│   │   ├── paddle_engine.py         # PaddleOCR
-│   │   ├── vision_engine.py         # Ollama vision
-│   │   ├── craft_detector.py        # CRAFT text detection (YENİ)
-│   │   ├── lama_inpainter.py        # LaMA inpainting (YENİ)
-│   │   ├── manga_renderer.py        # Manga-style rendering (YENİ)
-│   │   └── bubble_detection.py      # Speech bubble detection
-│   ├── translator.py                # Ollama API istemcisi
-│   ├── cache.py                     # Metin cache sistemi
-│   └── overlay.py                   # Şeffaf overlay penceresi
-├── requirements.txt
-└── README.md
+│   ├── main.py                  # Application entrypoint & CLI arguments
+│   ├── config.py                # Centralized configuration & thresholds
+│   ├── screen_capture.py        # mss screen capture
+│   ├── region_selector.py       # Interactive region selection overlay
+│   ├── overlay.py               # Transparent click-through PyQt5 overlay
+│   ├── translator.py            # Local Ollama API client
+│   ├── cache.py                 # Similarity-based translation cache
+│   ├── aura_engine.py / refiner.py / storage.py / i18n.py
+│   ├── app/                     # App lifecycle, worker thread & system tray
+│   ├── dashboard/               # PyQt5 control panels (home, settings, shortcuts, about)
+│   ├── ocr_engine/              # Modular OCR, CRAFT detector, LaMA inpainter & manga renderer
+│   └── utils/                   # Logger & noise filtering
+├── tests/                       # pytest unit & integration tests
+├── requirements.txt             # Python dependencies
+├── run.sh / build.sh            # Launch and PyInstaller build scripts
+└── HYBRID_MODE_GUIDE.md         # Detailed Hybrid Mode guide
 ```
 
-## ⚙️ Yapılandırma
+---
 
-`src/config.py` dosyasından tüm ayarları değiştirebilirsiniz:
+## 🐛 Troubleshooting
 
-### Temel Ayarlar
-- **OLLAMA_MODEL**: Çeviri modeli
-- **CAPTURE_INTERVAL_MS**: Ekran yakalama sıklığı
-- **SIMILARITY_THRESHOLD**: Cache benzerlik eşiği
-- **OVERLAY_FONT_SIZE**: Çeviri metin boyutu
-- **OVERLAY_FONT_COLOR**: Metin rengi
+| Issue | Resolution |
+| :--- | :--- |
+| Cannot connect to Ollama | Ensure `ollama serve` is running |
+| Model not found | Pull the configured model, e.g., `ollama pull gemma3:4b` |
+| Overlay not visible | Use an X11 session (Wayland overlay support is limited) |
+| Slow translation | Switch to a lighter model, e.g., `--model gemma3:1b` |
 
-### Hybrid Mode (Manga-Style) Ayarları
-- **ENABLE_MANGA_MODE**: CRAFT + LaMA + manga rendering aktif et (default: False)
-- **CRAFT_DETECTION_THRESHOLD**: Metin tespit eşiği 0-1 (default: 0.7)
-- **LAMA_INPAINTING_DILATION**: Mask genişletme piksel sayısı (default: 10)
-- **MANGA_STYLE_RENDERING**: Beyaz metin + siyah outline (default: True)
+---
 
-## 🎨 Hybrid Mode Kullanımı
+## 📚 Documentation & License
 
-### CRAFT Text Detection
-Daha hassas metin bölgesi tespiti için:
-```python
-from ocr_engine import CRAFTTextDetector
+- [HYBRID_MODE_GUIDE.md](HYBRID_MODE_GUIDE.md) — CRAFT, LaMA, and manga rendering setup
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Module architecture overview
 
-detector = CRAFTTextDetector(device="cuda")  # veya "cpu"
-blocks = detector.detect(image, text_threshold=0.7)
-```
-
-### LaMA Inpainting
-Tespit edilen metni silmek için:
-```python
-from ocr_engine import LaMAInpainter
-
-inpainter = LaMAInpainter(device="cuda")
-mask = inpainter.create_mask_from_boxes(image.shape, boxes)
-cleaned = inpainter.inpaint(image, mask, dilation=10)
-```
-
-### Manga-Style Rendering
-Profesyonel tipografi için:
-```python
-from ocr_engine import MangaStyleRenderer
-
-renderer = MangaStyleRenderer()
-result = renderer.render_text_on_image(image, text, (x, y, w, h))
-```
-
-## 🐛 Sorun Giderme
-
-| Sorun | Çözüm |
-|-------|-------|
-| "Ollama bağlantısı kurulamadı" | `ollama serve` çalıştırın |
-| "Model bulunamadı" | `ollama pull gemma3:4b` çalıştırın |
-| OCR metin okumuyor | Altyazı bölgesini daha dar seçin |
-| Overlay görünmüyor | X11 oturumu kullanın (Wayland'da sınırlı destek) |
-| Çeviri çok yavaş | Daha küçük model deneyin: `--model gemma3:1b` |
+Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE) for details.
