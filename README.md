@@ -2,10 +2,15 @@
 
 Linux masaüstünde çalışan, ekrandaki İngilizce metni gerçek zamanlı olarak Türkçe'ye çevirip şeffaf overlay ile gösteren uygulama.
 
+**HYBRID MODE**: manga-image-translator entegrasyonu ile CRAFT text detection, LaMA inpainting ve manga-style rendering desteği!
+
 ## ✨ Özellikler
 
 - **Alan Seçimi**: Fare ile istediğiniz dikdörtgen alanı seçin veya tam ekran modunda kullanın
-- **Gerçek Zamanlı OCR**: Tesseract ile saniyede ~1.3 ekran taraması
+- **Gerçek Zamanlı OCR**: Tesseract, EasyOCR, MangaOCR ile saniyede ~1.3 ekran taraması
+- **CRAFT Text Detection** (YENİ): manga-image-translator'dan adapte edilmiş hassas metin tespiti
+- **LaMA Inpainting** (YENİ): Metin silme ve temizleme
+- **Manga-Style Rendering** (YENİ): Profesyonel tipografi ve outline
 - **Yerel Çeviri**: Ollama API ile tamamen çevrimdışı İngilizce→Türkçe çeviri
 - **Şeffaf Overlay**: Tıklanamaz (click-through), oyunun/tarayıcının üzerinde görünür
 - **Akıllı Cache**: Aynı metin tekrar çevrilmez, sistem gereksiz yüklenmez
@@ -48,6 +53,30 @@ pip install -r requirements.txt
 > sudo pacman -S python-opencv
 > ```
 
+### Hybrid Mode (Manga-Style) Bağımlılıkları
+
+CRAFT detector ve LaMA inpainting için ek bağımlılıklar:
+
+```bash
+# Sistem paketleri
+sudo pacman -S eigen python-pyclipper python-shapely
+
+# Python paketleri (requirements.txt'te zaten var)
+pip install einops kornia timm freetype-py python-bidi arabic-reshaper pyhyphen langcodes
+```
+
+### Hybrid Mode (Manga-Style) Bağımlılıkları
+
+CRAFT detector ve LaMA inpainting için ek bağımlılıklar:
+
+```bash
+# Sistem paketleri
+sudo pacman -S eigen python-pyclipper python-shapely
+
+# Python paketleri (requirements.txt'te zaten var)
+pip install einops kornia timm freetype-py python-bidi arabic-reshaper pyhyphen langcodes
+```
+
 ## 🚀 Kullanım
 
 ### Temel Kullanım
@@ -82,8 +111,11 @@ python src/main.py --interval 1000
 # Tam ekran modunda başlat
 python src/main.py --fullscreen
 
+# HYBRID MODE: Manga-style rendering ile başlat
+python src/main.py --manga-mode
+
 # Hepsini birleştir
-python src/main.py --model gemma3:4b --interval 500 --fullscreen
+python src/main.py --model gemma3:4b --interval 500 --fullscreen --manga-mode
 ```
 
 ## 📁 Proje Yapısı
@@ -91,14 +123,49 @@ python src/main.py --model gemma3:4b --interval 500 --fullscreen
 ```
 OCR-TRANSLATE/
 ├── src/
-│   ├── main.py             # Ana uygulama (orkestrasyon)
-│   ├── config.py           # Merkezi ayarlar
-│   ├── screen_capture.py   # mss ile ekran yakalama
-│   ├── region_selector.py  # Fare ile alan seçimi
-│   ├── ocr_engine.py       # Tesseract OCR
-│   ├── translator.py       # Ollama API istemcisi
-│   ├── cache.py            # Metin cache sistemi
-│   └── overlay.py          # Şeffaf overlay penceresi
+│   ├── main.py                      # Ana uygulama (orkestrasyon)
+│   ├── config.py                    # Merkezi ayarlar
+│   ├── screen_capture.py            # mss ile ekran yakalama
+│   ├── region_selector.py           # Fare ile alan seçimi
+│   ├── ocr_engine/                  # Modüler OCR motoru paketi
+│   │   ├── base.py                  # Base OCR engine class
+│   │   ├── factory.py               # Engine factory
+│   │   ├── tesseract_engine.py      # Tesseract OCR
+│   │   ├── easyocr_engine.py        # EasyOCR (deep learning)
+│   │   ├── manga_engine.py          # MangaOCR (Japonca)
+│   │   ├── paddle_engine.py         # PaddleOCR
+│   │   ├── vision_engine.py         # Ollama vision
+│   │   ├── craft_detector.py        # CRAFT text detection (YENİ)
+│   │   ├── lama_inpainter.py        # LaMA inpainting (YENİ)
+│   │   ├── manga_renderer.py        # Manga-style rendering (YENİ)
+│   │   └── bubble_detection.py      # Speech bubble detection
+│   ├── translator.py                # Ollama API istemcisi
+│   ├── cache.py                     # Metin cache sistemi
+│   └── overlay.py                   # Şeffaf overlay penceresi
+├── requirements.txt
+└── README.md
+```
+OCR-TRANSLATE/
+├── src/
+│   ├── main.py                      # Ana uygulama (orkestrasyon)
+│   ├── config.py                    # Merkezi ayarlar
+│   ├── screen_capture.py            # mss ile ekran yakalama
+│   ├── region_selector.py           # Fare ile alan seçimi
+│   ├── ocr_engine/                  # Modüler OCR motoru paketi
+│   │   ├── base.py                  # Base OCR engine class
+│   │   ├── factory.py               # Engine factory
+│   │   ├── tesseract_engine.py      # Tesseract OCR
+│   │   ├── easyocr_engine.py        # EasyOCR (deep learning)
+│   │   ├── manga_engine.py          # MangaOCR (Japonca)
+│   │   ├── paddle_engine.py         # PaddleOCR
+│   │   ├── vision_engine.py         # Ollama vision
+│   │   ├── craft_detector.py        # CRAFT text detection (YENİ)
+│   │   ├── lama_inpainter.py        # LaMA inpainting (YENİ)
+│   │   ├── manga_renderer.py        # Manga-style rendering (YENİ)
+│   │   └── bubble_detection.py      # Speech bubble detection
+│   ├── translator.py                # Ollama API istemcisi
+│   ├── cache.py                     # Metin cache sistemi
+│   └── overlay.py                   # Şeffaf overlay penceresi
 ├── requirements.txt
 └── README.md
 ```
@@ -107,11 +174,48 @@ OCR-TRANSLATE/
 
 `src/config.py` dosyasından tüm ayarları değiştirebilirsiniz:
 
+### Temel Ayarlar
 - **OLLAMA_MODEL**: Çeviri modeli
 - **CAPTURE_INTERVAL_MS**: Ekran yakalama sıklığı
 - **SIMILARITY_THRESHOLD**: Cache benzerlik eşiği
 - **OVERLAY_FONT_SIZE**: Çeviri metin boyutu
 - **OVERLAY_FONT_COLOR**: Metin rengi
+
+### Hybrid Mode (Manga-Style) Ayarları
+- **ENABLE_MANGA_MODE**: CRAFT + LaMA + manga rendering aktif et (default: False)
+- **CRAFT_DETECTION_THRESHOLD**: Metin tespit eşiği 0-1 (default: 0.7)
+- **LAMA_INPAINTING_DILATION**: Mask genişletme piksel sayısı (default: 10)
+- **MANGA_STYLE_RENDERING**: Beyaz metin + siyah outline (default: True)
+
+## 🎨 Hybrid Mode Kullanımı
+
+### CRAFT Text Detection
+Daha hassas metin bölgesi tespiti için:
+```python
+from ocr_engine import CRAFTTextDetector
+
+detector = CRAFTTextDetector(device="cuda")  # veya "cpu"
+blocks = detector.detect(image, text_threshold=0.7)
+```
+
+### LaMA Inpainting
+Tespit edilen metni silmek için:
+```python
+from ocr_engine import LaMAInpainter
+
+inpainter = LaMAInpainter(device="cuda")
+mask = inpainter.create_mask_from_boxes(image.shape, boxes)
+cleaned = inpainter.inpaint(image, mask, dilation=10)
+```
+
+### Manga-Style Rendering
+Profesyonel tipografi için:
+```python
+from ocr_engine import MangaStyleRenderer
+
+renderer = MangaStyleRenderer()
+result = renderer.render_text_on_image(image, text, (x, y, w, h))
+```
 
 ## 🐛 Sorun Giderme
 

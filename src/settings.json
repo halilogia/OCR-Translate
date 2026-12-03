@@ -1,9 +1,9 @@
 {
     "model": "translategemma:latest",
     "interval": 100,
-    "ocr_engine_type": "Otomatik (Auto)",
+    "ocr_engine_type": "tesseract",
     "overlay_mode": "bottom",
     "vision_model": "glm-ocr:latest",
-    "capture_method": "auto",
+    "capture_method": "kde",
     "enable_refiner": true
 }

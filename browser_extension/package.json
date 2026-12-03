@@ -1,0 +1,23 @@
+{
+  "name": "manga-translation-extension",
+  "version": "1.0.0",
+  "description": "Browser extension for manga text detection and translation",
+  "main": "background/orchestrator.js",
+  "scripts": {
+    "build": "./build.sh",
+    "lint": "echo \"Linting skipped for browser extension\"",
+    "test": "echo \"Testing browser extension structure...\" && ls -la browser_extension/"
+  },
+  "keywords": [
+    "manga",
+    "translation",
+    "browser-extension",
+    "chrome-extension",
+    "text-detection"
+  ],
+  "author": "OCR-Translate Project",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.0.0"
+  }
+}

@@ -50,7 +50,18 @@ def main() -> None:
     parser.add_argument("--model", default=None)
     parser.add_argument("--interval", type=int, default=None)
     parser.add_argument("--fullscreen", action="store_true")
+    parser.add_argument(
+        "--manga-mode",
+        action="store_true",
+        help="Enable hybrid mode: CRAFT detection + LaMA inpainting + manga-style rendering",
+    )
     args = parser.parse_args()
+
+    if args.manga_mode:
+        import config
+
+        config.ENABLE_MANGA_MODE = True
+        logger.info("Hybrid Mode aktif: CRAFT + LaMA + Manga-Style Rendering")
 
     ocr_app = OCRTranslateApp(args.model, args.interval, args.fullscreen)
     ocr_app._shared_mem = shared_mem

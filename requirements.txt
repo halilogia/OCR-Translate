@@ -6,9 +6,23 @@ Pillow>=10.0
 requests>=2.31
 opencv-python-headless>=4.8
 torch>=2.0.0
+torchvision>=0.15.0
 easyocr>=1.7.1
 qtawesome>=1.2.0
+einops>=0.7.0
+kornia>=0.7.0
+timm>=0.9.0
+shapely>=2.0.0
+freetype-py>=2.4.0
+python-bidi>=0.4.2
+arabic-reshaper>=3.0.0
+pyhyphen>=4.0.3
+langcodes[data]>=3.3.0
 
 # Opsiyonel OCR Motorları (daha iyi sonuç için önerilir)
 # manga-ocr  # Japonca manga için: pip install manga-ocr
 # paddleocr  # Çok dilli, hızlı: pip install paddleocr paddlepaddle
+
+# Manga-Style Rendering için ek bağımlılıklar
+# pyclipper>=1.3.0  # Polygon işleme (CRAFT bbox refinement)
+# pydensecrf  # CRF post-processing (pip install git+https://github.com/lucasb-eyer/pydensecrf)

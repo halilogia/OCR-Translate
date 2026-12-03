@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Manga Translator",
+  "version": "1.0.0",
+  "description": "Browser-based manga text detection and translation system",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "declarativeContent"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background/orchestrator.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/textDetector.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Manga Translator"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

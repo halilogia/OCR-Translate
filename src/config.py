@@ -25,6 +25,12 @@ REFINER_MODEL = "gemma:2b"  # Hızlı ve hafif model tercih edildi
 ENABLE_REFINER = False  # Performans için devre dışı (daha hızlı)
 OCR_LANG = "eng"  # Tesseract: "eng" | EasyOCR: "en"
 OCR_PSM = 3  # Tam otomatik sayfa segmentasyonu (çoklu metin blokları için ideal)
+
+# Manga/Image Translator Hybrid Mode (OPSİYONEL)
+ENABLE_MANGA_MODE = False  # CRAFT detector + LaMA inpainting + manga rendering
+CRAFT_DETECTION_THRESHOLD = 0.7  # CRAFT metin tespit eşiği (0-1)
+LAMA_INPAINTING_DILATION = 10  # Mask genişletme piksel sayısı
+MANGA_STYLE_RENDERING = True  # Manga-style font ve outline kullan
 # endregion
 
 # region Konuşma Balonu Tespiti (Speech Bubble Detection)

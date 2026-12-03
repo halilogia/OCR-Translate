@@ -21,8 +21,13 @@ from .utils import (
 from .bubble_detection import (
     detect_speech_bubbles,
     extract_bubble_regions,
-    extract_text_from_bubbles
+    extract_text_from_bubbles,
 )
+from .craft_detector import CRAFTTextDetector
+from .lama_inpainter import LaMAInpainter
+from .manga_renderer import MangaStyleRenderer
+from .manga_renderer import MangaStyleRenderer
+
 
 # Geriye dönük uyumluluk için ana giriş noktası
 def extract_text(image):
@@ -51,22 +56,26 @@ def extract_text(image):
     except Exception:
         return ""
 
+
 __all__ = [
-    'pytesseract',
-    'TextBlock',
-    'OCREngine',
-    'OCREngineFactory',
-    'extract_text',
-    '_ensure_min_size',
-    '_is_garbage',
-    '_is_block_noise',
-    '_deskew',
-    '_morphological_cleanup',
-    'merge_text_blocks',
-    'get_background_color',
-    'is_ui_region',
-    'filter_ui_blocks',
-    'detect_speech_bubbles',
-    'extract_bubble_regions',
-    'extract_text_from_bubbles'
+    "pytesseract",
+    "TextBlock",
+    "OCREngine",
+    "OCREngineFactory",
+    "extract_text",
+    "CRAFTTextDetector",
+    "LaMAInpainter",
+    "MangaStyleRenderer",
+    "_ensure_min_size",
+    "_is_garbage",
+    "_is_block_noise",
+    "_deskew",
+    "_morphological_cleanup",
+    "merge_text_blocks",
+    "get_background_color",
+    "is_ui_region",
+    "filter_ui_blocks",
+    "detect_speech_bubbles",
+    "extract_bubble_regions",
+    "extract_text_from_bubbles",
 ]
